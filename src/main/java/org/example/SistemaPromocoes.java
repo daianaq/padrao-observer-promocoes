@@ -4,12 +4,24 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
+/*
+  Ponto de entrada e coordenador do sistema.
+ 
+  Gerencia o ciclo de vida dos objetos (clientes, categorias, promoções)
+  e orquestra as interações entre eles via menu interativo no console.
+ 
+  Não conhece os detalhes de como a notificação é entregue —
+  apenas delega para Categoria.notificarObservers(), deixando o
+  padrão Observer cuidar da distribuição.
+ */
 public class SistemaPromocoes {
 
+    // Contadores auto-incrementais para gerar IDs únicos
     static long proximoClienteId = 1;
     static long proximaCategoriaId = 1;
     static long proximaPromocaoId = 1;
 
+    // Listas em memória que funcionam como repositório do sistema
     static final List<Cliente> clientes = new ArrayList<>();
     static final List<Categoria> categorias = new ArrayList<>();
     static final List<Promocao> promocoes = new ArrayList<>();
@@ -29,6 +41,7 @@ public class SistemaPromocoes {
             System.out.println("4 - Listar clientes");
             System.out.println("5 - Listar promoções");
             System.out.println("6 - Cancelar inscrição de cliente");
+            System.out.println("7 - Demonstrar Reflection + Annotation");
             System.out.println("0 - Sair");
             System.out.print("> ");
 
@@ -40,6 +53,7 @@ public class SistemaPromocoes {
                 case "4" -> listarClientes();
                 case "5" -> listarPromocoes();
                 case "6" -> cancelarInscricao();
+                case "7" -> demonstrarReflection();
                 case "0" -> {
                     System.out.println("Sistema encerrado.");
                     return;
@@ -49,6 +63,7 @@ public class SistemaPromocoes {
         }
     }
 
+    // Cria um novo cliente, vincula seus interesses e o inscreve nas categorias via V1. 
     static void cadastrarCliente() {
 
         System.out.print("Nome: ");
@@ -100,6 +115,7 @@ public class SistemaPromocoes {
 
         clientes.add(cliente);
 
+        // V1: vincula o cliente como observer nas categorias de interesse (registro manual)
         RegistradorDeObservers.registrarPorInteresse(cliente, categorias);
 
         System.out.println("Cliente cadastrado com sucesso.");
@@ -109,6 +125,7 @@ public class SistemaPromocoes {
         }
     }
 
+    // Cria uma nova Categoria (Subject) e a adiciona ao sistema. 
     static void cadastrarCategoria() {
 
         System.out.print("Nome da categoria: ");
@@ -123,6 +140,15 @@ public class SistemaPromocoes {
         System.out.println("Categoria cadastrada.");
     }
 
+    /*
+      Lança uma promoção em uma categoria e dispara o padrão Observer.
+     
+      Fluxo:
+        1. Usuário escolhe a categoria e digita a mensagem
+        2. Um objeto Promoção é criado como registro histórico
+        3. categoria.notificarObservers() é chamado — ponto central do Observer
+       4. Cada Observer inscrito recebe a notificação automaticamente
+     */
     static void lancarPromocao() {
 
         if (categorias.isEmpty()) {
@@ -162,12 +188,14 @@ public class SistemaPromocoes {
         System.out.println("\n>>> Notificando observers da categoria: "
                 + categoria.getNome());
 
+        // Núcleo do padrão Observer: Subject notifica todos os inscritos
         categoria.notificarObservers(message);
 
         System.out.println("\nTotal de notificações enviadas: "
                 + categoria.totalObservers());
     }
 
+    // Remove um cliente de uma categoria: chama removerObserver no Subject.
     static void cancelarInscricao() {
 
         if (clientes.isEmpty()) {
@@ -204,7 +232,7 @@ public class SistemaPromocoes {
             return;
         }
 
-        // Remove o observer do subject
+        // Desinscreve o observer do Subject e atualiza a lista de interesses do cliente
         categoria.removerObserver(cliente);
         cliente.getCategorias().remove(categoria.getNome());
 
@@ -212,6 +240,7 @@ public class SistemaPromocoes {
                 + " removido da categoria " + categoria.getNome());
     }
 
+    // Exibe todos os clientes cadastrados com seus interesses. 
     static void listarClientes() {
 
         System.out.println("\n=== CLIENTES ===");
@@ -235,6 +264,7 @@ public class SistemaPromocoes {
         }
     }
 
+    // Exibe o histórico de promoções lançadas.
     static void listarPromocoes() {
 
         System.out.println("\n=== PROMOÇÕES ===");
@@ -251,6 +281,7 @@ public class SistemaPromocoes {
         }
     }
 
+    // Busca um cliente pelo ID; retorna null se não encontrado. 
     static Cliente buscarCliente(long id) {
 
         for (Cliente cliente : clientes) {
@@ -261,6 +292,7 @@ public class SistemaPromocoes {
         return null;
     }
 
+    // Busca uma categoria pelo ID; retorna null se não encontrada.
     static Categoria buscarCategoria(long id) {
 
         for (Categoria categoria : categorias) {
@@ -271,6 +303,11 @@ public class SistemaPromocoes {
         return null;
     }
 
+    /*
+      Popula o sistema com dados de exemplo para facilitar a demonstração.
+      Cria 3 categorias (Games, Livros, Eletrônicos) e 3 clientes com
+      diferentes combinações de interesse, inscrevendo cada um via V1.
+     */
     static void carregarDadosIniciais() {
 
         Categoria games = new Categoria();
@@ -317,5 +354,49 @@ public class SistemaPromocoes {
 
         System.out.println("Dados iniciais carregados.");
         System.out.println("Clientes: Ana (Games), João (Livros + Eletrônicos), Maria (todos)");
+    }
+
+    /**
+     * V2 — Demonstra o registro automático via Reflection e Annotation.
+     *
+     * Cria um ClienteGames (anotado com @Observador), imprime
+     * as informações obtidas via Reflection e chama
+     * registrarAutomaticamente para inscrever o observer sem
+     * nenhuma configuração manual. Em seguida dispara uma promoção
+     * de teste para confirmar que o observer recebe a notificação.
+     */
+    static void demonstrarReflection() {
+
+        System.out.println("\n=== DEMONSTRAÇÃO: REFLECTION + ANNOTATION ===");
+        System.out.println("Criando ClienteGames anotado com @Observador(categoria=\"Games\")...");
+
+        ClienteGames clienteGames = new ClienteGames();
+        clienteGames.setId(proximoClienteId++);
+        clienteGames.setNome("Gamer via Reflection");
+        clienteGames.setEmail("gamer@email.com");
+
+        // Reflection: inspeciona a classe em tempo de execução
+        Class<?> classe = clienteGames.getClass();
+        System.out.println("\n[Reflection] Classe inspecionada: " + classe.getSimpleName());
+
+        boolean possuiAnotacao = classe.isAnnotationPresent(Observador.class);
+        System.out.println("[Reflection] isAnnotationPresent(@Observador): " + possuiAnotacao);
+
+        if (possuiAnotacao) {
+            Observador anotacao = classe.getAnnotation(Observador.class);
+            System.out.println("[Reflection] getAnnotation -> categoria: \"" + anotacao.categoria() + "\"");
+        }
+
+        System.out.println("\nRegistrando via registrarAutomaticamente (sem configuração manual)...");
+        RegistradorDeObservers.registrarAutomaticamente(clienteGames, categorias);
+
+        for (Categoria c : categorias) {
+            if (c.getNome().equalsIgnoreCase("Games")) {
+                System.out.println("Observers em '" + c.getNome() + "' após registro: " + c.totalObservers());
+                System.out.println("\nDisparando promoção de teste:");
+                c.notificarObservers("40% OFF em jogos! (observer registrado via Reflection)");
+                break;
+            }
+        }
     }
 }

@@ -1,8 +1,17 @@
 package org.example;
 
+/*
+  Modelo de dados que representa uma promoção lançada no sistema.
+ 
+  Não participa diretamente do padrão Observer, é apenas um
+  registro histórico criado por SistemaPromocoes.lancarPromocao()
+  após a notificação já ter sido disparada pelo Subject.
+ */
 public class Promocao {
 
     private long id;
+
+    // Nome da categoria no momento do lançamento (registro histórico).
     private String categoria;
     private String mensagem;
 
