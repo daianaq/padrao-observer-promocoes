@@ -3,26 +3,13 @@ package org.example;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Classe Cliente — Concrete Observer (Padrão GoF - Observer)
- *
- * Antes: Cliente era apenas um modelo de dados (sem comportamento).
- * Agora: Cliente implementa Observer e pode receber notificações
- *        das categorias em que está inscrito.
- *
- * O cliente também mantém uma lista de categorias de interesse,
- * usada para controlar em quais Subjects ele se registra.
- */
 public class Cliente implements Observer {
 
     private long id;
     private String nome;
     private String email;
 
-    // Categorias de interesse do cliente
     private final List<String> categorias = new ArrayList<>();
-
-    // --- Getters e Setters ---
 
     public long getId() {
         return id;
@@ -56,14 +43,6 @@ public class Cliente implements Observer {
         this.categorias.add(nomeCategoria);
     }
 
-    // --- Implementação do Observer ---
-
-    /**
-     * Método chamado automaticamente pelo Subject (Categoria)
-     * quando uma nova promoção é lançada.
-     *
-     * Somente clientes inscritos na categoria recebem a notificação.
-     */
     @Override
     public void receberNotificacao(String categoria, String mensagem) {
 

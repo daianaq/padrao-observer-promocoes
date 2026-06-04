@@ -1,11 +1,5 @@
 package org.example;
 
-/**
- * Classe Promocao — Modelo de dados
- *
- * Representa uma promoção associada a uma categoria.
- * Quando criada, aciona a notificação no Subject (Categoria).
- */
 public class Promocao {
 
     private long id;

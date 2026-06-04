@@ -4,19 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
-/*
- * V1 — Padrão de Projeto Observer aplicado
- *
- * Solução:
- * Cada Categoria atua como Subject (publicador).
- * Cada Cliente atua como Observer (assinante).
- * Um cliente só recebe promoções das categorias em que está inscrito.
- *
- * Evolução:
- * A classe RegistradorDeObservers usa Reflection e a anotação
- * @Observador para registrar observadores automaticamente,
- * reduzindo o acoplamento entre as classes.
- */
 public class SistemaPromocoes {
 
     static long proximoClienteId = 1;
@@ -42,7 +29,6 @@ public class SistemaPromocoes {
             System.out.println("4 - Listar clientes");
             System.out.println("5 - Listar promoções");
             System.out.println("6 - Cancelar inscrição de cliente");
-            System.out.println("7 - Demonstrar Reflection (@Observador)");
             System.out.println("0 - Sair");
             System.out.print("> ");
 
@@ -54,7 +40,6 @@ public class SistemaPromocoes {
                 case "4" -> listarClientes();
                 case "5" -> listarPromocoes();
                 case "6" -> cancelarInscricao();
-                case "7" -> demonstrarReflection();
                 case "0" -> {
                     System.out.println("Sistema encerrado.");
                     return;
@@ -64,7 +49,6 @@ public class SistemaPromocoes {
         }
     }
 
-    // --- CADASTRO DE CLIENTE ---
     static void cadastrarCliente() {
 
         System.out.print("Nome: ");
@@ -78,7 +62,6 @@ public class SistemaPromocoes {
         cliente.setNome(nome);
         cliente.setEmail(email);
 
-        // Mostra categorias disponíveis para o cliente escolher
         if (!categorias.isEmpty()) {
 
             System.out.println("\n=== CATEGORIAS DISPONÍVEIS ===");
@@ -117,7 +100,6 @@ public class SistemaPromocoes {
 
         clientes.add(cliente);
 
-        // Registra o cliente como Observer nas categorias de interesse
         RegistradorDeObservers.registrarPorInteresse(cliente, categorias);
 
         System.out.println("Cliente cadastrado com sucesso.");
@@ -127,7 +109,6 @@ public class SistemaPromocoes {
         }
     }
 
-    // --- CADASTRO DE CATEGORIA ---
     static void cadastrarCategoria() {
 
         System.out.print("Nome da categoria: ");
@@ -142,7 +123,6 @@ public class SistemaPromocoes {
         System.out.println("Categoria cadastrada.");
     }
 
-    // --- LANÇAR PROMOÇÃO (agora com Observer) ---
     static void lancarPromocao() {
 
         if (categorias.isEmpty()) {
@@ -170,30 +150,24 @@ public class SistemaPromocoes {
         }
 
         System.out.print("Mensagem da promoção: ");
-        String mensagem = sc.nextLine();
+        String message = sc.nextLine();
 
         Promocao promocao = new Promocao();
         promocao.setId(proximaPromocaoId++);
         promocao.setCategoria(categoria.getNome());
-        promocao.setMensagem(mensagem);
+        promocao.setMensagem(message);
 
         promocoes.add(promocao);
 
         System.out.println("\n>>> Notificando observers da categoria: "
                 + categoria.getNome());
 
-        /*
-         * PADRÃO OBSERVER EM AÇÃO:
-         * O Subject (Categoria) notifica apenas os Observers inscritos.
-         * Nenhum outro cliente recebe esta mensagem.
-         */
-        categoria.notificarObservers(mensagem);
+        categoria.notificarObservers(message);
 
         System.out.println("\nTotal de notificações enviadas: "
                 + categoria.totalObservers());
     }
 
-    // --- CANCELAR INSCRIÇÃO ---
     static void cancelarInscricao() {
 
         if (clientes.isEmpty()) {
@@ -238,30 +212,6 @@ public class SistemaPromocoes {
                 + " removido da categoria " + categoria.getNome());
     }
 
-    // --- DEMONSTRAÇÃO DE REFLECTION ---
-    static void demonstrarReflection() {
-
-        System.out.println("\n=== DEMONSTRAÇÃO: Reflection + @Observador ===");
-        System.out.println("Criando ClienteGames anotado com @Observador(categoria = \"Games\")...");
-
-        ClienteGames clienteEspecial = new ClienteGames();
-        clienteEspecial.setId(proximoClienteId++);
-        clienteEspecial.setNome("Carlos (via Reflection)");
-        clienteEspecial.setEmail("carlos@email.com");
-
-        clientes.add(clienteEspecial);
-
-        System.out.println("\n[Reflection] Verificando anotação na classe: "
-                + clienteEspecial.getClass().getSimpleName());
-
-        // Usa Reflection para registrar automaticamente
-        RegistradorDeObservers.registrarAutomaticamente(clienteEspecial, categorias);
-
-        System.out.println("\nCliente registrado via Reflection com sucesso!");
-        System.out.println("Sem nenhuma configuração manual no código principal.");
-    }
-
-    // --- LISTAR CLIENTES ---
     static void listarClientes() {
 
         System.out.println("\n=== CLIENTES ===");
@@ -285,7 +235,6 @@ public class SistemaPromocoes {
         }
     }
 
-    // --- LISTAR PROMOÇÕES ---
     static void listarPromocoes() {
 
         System.out.println("\n=== PROMOÇÕES ===");
@@ -302,7 +251,6 @@ public class SistemaPromocoes {
         }
     }
 
-    // --- BUSCA ---
     static Cliente buscarCliente(long id) {
 
         for (Cliente cliente : clientes) {
@@ -323,10 +271,8 @@ public class SistemaPromocoes {
         return null;
     }
 
-    // --- DADOS INICIAIS ---
     static void carregarDadosIniciais() {
 
-        // Categorias
         Categoria games = new Categoria();
         games.setId(proximaCategoriaId++);
         games.setNome("Games");
@@ -342,7 +288,6 @@ public class SistemaPromocoes {
         eletronicos.setNome("Eletrônicos");
         categorias.add(eletronicos);
 
-        // Cliente 1 — interessada em Games
         Cliente ana = new Cliente();
         ana.setId(proximoClienteId++);
         ana.setNome("Ana Silva");
@@ -351,7 +296,6 @@ public class SistemaPromocoes {
         clientes.add(ana);
         RegistradorDeObservers.registrarPorInteresse(ana, categorias);
 
-        // Cliente 2 — interessado em Livros e Eletrônicos
         Cliente joao = new Cliente();
         joao.setId(proximoClienteId++);
         joao.setNome("João Santos");
@@ -361,7 +305,6 @@ public class SistemaPromocoes {
         clientes.add(joao);
         RegistradorDeObservers.registrarPorInteresse(joao, categorias);
 
-        // Cliente 3 — interessada em todas as categorias
         Cliente maria = new Cliente();
         maria.setId(proximoClienteId++);
         maria.setNome("Maria Oliveira");
